@@ -15,7 +15,7 @@ function prompt(origin: { kind: string }, extra: Record<string, unknown> = {}) {
   return { component: 'UserMessage', props: { text: 'szia', origin, isExpanded: true, ...extra } } as const
 }
 
-const REPLY = { component: 'AssistantMessage', props: { text: 'Kész.', isFirstOfReply: true } } as const
+const REPLY = { component: 'AssistantMessage', props: { text: 'Done.', isFirstOfReply: true } } as const
 
 async function barColor($: Engine, row: Record<string, unknown>, surface: 'terminal' | 'desktop' = 'terminal') {
   const ui = await $.ui.mount({ plugin: 'cc-beautifier', surface, requestId: 'm1', ...row } as never)
@@ -63,7 +63,7 @@ test('with time on, a reply still gets its time, its date line and its bar', { o
     door: 'response',
     origin: { kind: 'model', model: 'test' },
     uuid: 'r1',
-    message: { type: 'assistant', role: 'assistant', content: [{ type: 'text', text: 'Kész.' }] },
+    message: { type: 'assistant', role: 'assistant', content: [{ type: 'text', text: 'Done.' }] },
   })
   const ui = await $.ui.mount({ plugin: 'cc-beautifier', surface: 'terminal', requestId: 'r1', ...REPLY })
   expect(await ui.find({ key: 'bar' })).toBeDefined()

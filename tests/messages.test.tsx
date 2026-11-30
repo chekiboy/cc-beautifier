@@ -13,7 +13,7 @@ const SURFACES = ['terminal', 'desktop'] as const
 function message(origin: { kind: string }, extra: Record<string, unknown> = {}) {
   return {
     component: 'UserMessage',
-    props: { text: 'Kész a review.\nKét találat.', origin, isExpanded: true, ...extra },
+    props: { text: 'Review done.\nTwo findings.', origin, isExpanded: true, ...extra },
   } as const
 }
 
@@ -32,16 +32,16 @@ test('a message from another agent is a folded box named by its sender: a click 
     expect(await row.find({ text: 'ENGINE' })).toBeUndefined()
     expect(await row.find({ in: `head-${requestId}`, type: 'Text', text: 'reviewer' })).toBeDefined()
     expect(await row.find({ in: `head-${requestId}`, type: 'Text', text: '»' })).toBeDefined()
-    expect(await row.find({ in: `head-${requestId}`, text: /Kész a review\. · 2 sor/ })).toBeDefined()
+    expect(await row.find({ in: `head-${requestId}`, text: /Review done\. · 2 lines/ })).toBeDefined()
     expect(await row.find({ in: `head-${requestId}`, text: '▸' })).toBeDefined()
-    expect(await row.find({ text: /Két találat/ })).toBeUndefined()
+    expect(await row.find({ text: /Two findings/ })).toBeUndefined()
 
     await row.pointer({ type: 'up', x: 6, y: 1, button: 'left' })
     expect(await row.find({ in: `head-${requestId}`, text: '▾' })).toBeDefined()
-    expect(await row.find({ text: /Két találat/ })).toBeDefined()
+    expect(await row.find({ text: /Two findings/ })).toBeDefined()
 
     await row.press({ key: 'copy' })
-    expect(copied.at(-1)).toBe('Kész a review.\nKét találat.')
+    expect(copied.at(-1)).toBe('Review done.\nTwo findings.')
     await row.unmount()
   }
 })
@@ -62,8 +62,8 @@ test('a background task notification is boxed too, with its status, red when it 
     ...message({ kind: 'task-notification' }, { task: { id: 't1', status: 'completed' } }),
   } as never)
   expect(await done.find({ text: 'ENGINE' })).toBeUndefined()
-  expect(await done.find({ in: 'head-n1', type: 'Text', text: 'háttérfeladat' })).toBeDefined()
-  expect(await done.find({ in: 'head-n1', text: /completed · 2 sor/ })).toBeDefined()
+  expect(await done.find({ in: 'head-n1', type: 'Text', text: 'background task' })).toBeDefined()
+  expect(await done.find({ in: 'head-n1', text: /completed · 2 lines/ })).toBeDefined()
   await done.unmount()
 
   const failed = await $.ui.mount({
@@ -88,7 +88,7 @@ test('a surface without Client opens the message box with a button', async ($, o
   engineDraws(on)
   const row = await $.ui.mount({ plugin: 'cc-beautifier', surface: 'vscode', requestId: 'v1', ...FROM_AGENT } as never)
   await row.press({ key: 'toggle' })
-  expect(await row.find({ text: /Két találat/ })).toBeDefined()
+  expect(await row.find({ text: /Two findings/ })).toBeDefined()
   await row.unmount()
 })
 
