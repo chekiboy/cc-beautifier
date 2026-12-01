@@ -68,6 +68,10 @@ function lineCount(text: string): number {
   return text === '' ? 0 : text.split('\n').length
 }
 
+function linesLabel(count: number): string {
+  return count === 1 ? '1 line' : `${count} lines`
+}
+
 function firstLine(text: string): string {
   return text.trim().split('\n')[0] ?? ''
 }
@@ -235,7 +239,7 @@ async function barred(
 
 async function copyAll($: EngineInterface, text: string, press: UiPressArgument): Promise<void> {
   const copied = await $.ui.copy({ text, surface: press.surface })
-  void $.ui.toast(copied.isCopied ? `Vágólapra másolva (${lineCount(text)} sor)` : `Másolás sikertelen: ${copied.reason}`)
+  void $.ui.toast(copied.isCopied ? `Copied to clipboard (${linesLabel(lineCount(text))})` : `Copy failed: ${copied.reason}`)
 }
 
 async function headerRow(
@@ -270,7 +274,7 @@ async function headerRow(
         </Box>
       )}
       {title}
-      {text !== '' && <Button key="copy" label="mind másol" dimColor onPress={press => copyAll($, text, press)} />}
+      {text !== '' && <Button key="copy" label="copy all" dimColor onPress={press => copyAll($, text, press)} />}
     </Box>
   )
 }
@@ -286,14 +290,14 @@ function senderOf(props: RenderInput<'UserMessage'>['props']): string {
     return props.from.name
   }
 
-  return props.task !== undefined ? 'háttérfeladat' : 'üzenet'
+  return props.task !== undefined ? 'background task' : 'message'
 }
 
 async function messageBox($: EngineInterface, e: RenderInput<'UserMessage'>, isTiming: boolean): Promise<RenderElement> {
   const isExpanded = (await read($, memberOf(isOpen, e))) ?? false
   const text = e.props.text
   const summary = firstLine(text)
-  const status = [e.props.task?.status, `${lineCount(text)} sor`].filter(Boolean).join(' · ')
+  const status = [e.props.task?.status, linesLabel(lineCount(text))].filter(Boolean).join(' · ')
   const head: HeaderProps = {
     tool: senderOf(e.props),
     summary: summary.length > 80 ? `${summary.slice(0, 79)}…` : summary,
@@ -313,7 +317,7 @@ async function messageBox($: EngineInterface, e: RenderInput<'UserMessage'>, isT
       {shown !== '' && (
         <Box marginLeft={5} paddingX={1} flexDirection="column" borderStyle="round" borderColor="permission">
           <Markdown text={shown} />
-          {hidden > 0 && <Text dimColor>… +{hidden} sor (a teljes szöveg: mind másol)</Text>}
+          {hidden > 0 && <Text dimColor>… +{linesLabel(hidden)} (copy all for the full text)</Text>}
         </Box>
       )}
     </Box>
@@ -345,13 +349,13 @@ export const register: Register = (on, options) => {
       return {
         text: [
           ...SWITCHES.map(name => `${name}: ${state[name] ? 'on' : 'off'}`),
-          'Használat: /cc-beautifier fold|time|highlight on|off',
+          'Usage: /cc-beautifier fold|time|highlight on|off',
         ].join('\n'),
       }
     }
     const set = await $.config.set({ key: `cc-beautifier.${toggle}`, value: value === 'on' })
 
-    return { text: set.deny ? `Nem sikerült: ${set.deny}` : `${field}: ${value}` }
+    return { text: set.deny ? `Could not set it: ${set.deny}` : `${field}: ${value}` }
   })
 
   if (isTiming) {
@@ -416,7 +420,7 @@ export const register: Register = (on, options) => {
     const head: HeaderProps = {
       tool: e.props.tool,
       summary: inputSummary(e.props.input),
-      status: e.props.isRunning ? 'fut…' : e.props.isInterrupted ? 'megszakítva' : `${lineCount(text)} sor`,
+      status: e.props.isRunning ? 'running…' : e.props.isInterrupted ? 'interrupted' : linesLabel(lineCount(text)),
       tone: e.props.isErrored ? 'error' : e.props.isRunning ? 'running' : 'success',
       isExpanded,
     }
@@ -454,7 +458,7 @@ export const register: Register = (on, options) => {
             {isLongCommand && command !== undefined && <Code source={command} language="bash" />}
             {isLongCommand && shown !== '' && <Text dimColor>──</Text>}
             {shown !== '' && body}
-            {hidden > 0 && <Text dimColor>… +{hidden} sor (a teljes szöveg: mind másol)</Text>}
+            {hidden > 0 && <Text dimColor>… +{linesLabel(hidden)} (copy all for the full text)</Text>}
           </Box>
         )}
       </Box>

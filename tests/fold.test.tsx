@@ -45,7 +45,7 @@ test('a tool row is a box named by its tool: folded, a click anywhere on the hea
     await row.resize({ columns: 60, rows: 1 })
     expect(await row.find({ in: `head-${requestId}`, type: 'Text', text: 'Bash' })).toBeDefined()
     expect(await row.find({ in: `head-${requestId}`, text: '▸' })).toBeDefined()
-    expect(await row.find({ in: `head-${requestId}`, text: /printf.*· 3 sor/ })).toBeDefined()
+    expect(await row.find({ in: `head-${requestId}`, text: /printf.*· 3 lines/ })).toBeDefined()
     expect(await row.find({ text: 'ENGINE' })).toBeUndefined()
     expect(await result.find({ text: 'ENGINE' })).toBeUndefined()
 
@@ -138,7 +138,7 @@ test('an Edit row unfolds into its diff, not the engine row', async ($, on) => {
   expect(code?.props.format).toBe('diff')
   expect(code?.props.source).toBe('@@ -1,1 +1,1 @@\n-a\n+b')
   expect(await row.find({ text: 'ENGINE' })).toBeUndefined()
-  expect(await row.find({ in: 'head-ed', text: /· 3 sor/ })).toBeDefined()
+  expect(await row.find({ in: 'head-ed', text: /· 3 lines/ })).toBeDefined()
   await row.unmount()
 })
 
@@ -179,14 +179,14 @@ test('with time on, a reply block shows when it was added; a row with no record 
     door: 'response',
     origin: { kind: 'model', model: 'test' },
     uuid: 'r1',
-    message: { type: 'assistant', role: 'assistant', content: [{ type: 'text', text: 'Kész.' }] },
+    message: { type: 'assistant', role: 'assistant', content: [{ type: 'text', text: 'Done.' }] },
   })
   const stamped = await $.ui.mount({
     plugin: 'cc-beautifier',
     surface: 'terminal',
     component: 'AssistantMessage',
     requestId: 'r1',
-    props: { text: 'Kész.', isFirstOfReply: true },
+    props: { text: 'Done.', isFirstOfReply: true },
   })
   expect(await stamped.find({ type: 'Text', text: /^13:05$/ })).toBeDefined()
   expect(await stamped.find({ text: 'ENGINE' })).toBeDefined()
@@ -197,7 +197,7 @@ test('with time on, a reply block shows when it was added; a row with no record 
     surface: 'terminal',
     component: 'AssistantMessage',
     requestId: 'r2',
-    props: { text: 'Régi.', isFirstOfReply: true },
+    props: { text: 'Old.', isFirstOfReply: true },
   })
   expect(await unknown.find({ type: 'Text', text: /^\d\d:\d\d$/ })).toBeUndefined()
   await unknown.unmount()
